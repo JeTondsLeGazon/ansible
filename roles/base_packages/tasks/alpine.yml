@@ -1,0 +1,16 @@
+---
+# base_packages/tasks/alpine.yml
+# Alpine Linux package installation
+
+- name: Update apk cache
+  ansible.builtin.apk:
+    update_cache: yes
+
+- name: Install Alpine-specific essential packages
+  ansible.builtin.apk:
+    name:
+      - build-base
+      - python3-dev
+      - py3-pip
+      - ca-certificates
+    state: present

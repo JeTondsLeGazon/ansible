@@ -1,0 +1,49 @@
+---
+# shell/tasks/plugins.yml
+# Install and configure zsh plugins
+
+- name: Create custom plugins directory
+  ansible.builtin.file:
+    path: "{{ user_home }}/.oh-my-zsh/custom/plugins"
+    state: directory
+    owner: "{{ user_name }}"
+    group: "{{ user_name }}"
+    mode: '0755'
+
+- name: Install zsh-autosuggestions plugin
+  ansible.builtin.git:
+    repo: https://github.com/zsh-users/zsh-autosuggestions.git
+    dest: "{{ user_home }}/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
+    version: master
+    update: yes
+  become: yes
+  become_user: "{{ user_name }}"
+  when: "'zsh-autosuggestions' in zsh_plugins"
+
+- name: Install zsh-syntax-highlighting plugin
+  ansible.builtin.git:
+    repo: https://github.com/zsh-users/zsh-syntax-highlighting.git
+    dest: "{{ user_home }}/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting"
+    version: master
+    update: yes
+  become: yes
+  become_user: "{{ user_name }}"
+  when: "'zsh-syntax-highlighting' in zsh_plugins"
+
+- name: Configure .zshrc with plugins
+  ansible.builtin.lineinfile:
+    path: "{{ user_home }}/.zshrc"
+    regexp: '^plugins=\('
+    line: 'plugins=({{ zsh_plugins | join(" ") }})'
+    owner: "{{ user_name }}"
+    group: "{{ user_name }}"
+  when: zsh_plugins is defined and zsh_plugins | length > 0
+
+- name: Set zsh theme in .zshrc
+  ansible.builtin.lineinfile:
+    path: "{{ user_home }}/.zshrc"
+    regexp: '^ZSH_THEME='
+    line: 'ZSH_THEME="{{ zsh_theme }}"'
+    owner: "{{ user_name }}"
+    group: "{{ user_name }}"
+  when: zsh_theme is defined

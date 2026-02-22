@@ -1,0 +1,10 @@
+---
+# git/defaults/main.yml
+# Git role default variables
+
+# Optional: Configure git globally (set to true to enable)
+configure_git_global: false
+
+# Global git configuration (only applied if configure_git_global is true)
+git_user_name: "{{ ansible_user_id }}"
+git_user_email: "{{ ansible_user_id }}@example.com"

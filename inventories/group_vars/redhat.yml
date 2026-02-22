@@ -1,0 +1,12 @@
+# RedHat/CentOS/Fedora specific variables
+---
+
+# Package names for RedHat-based systems
+redhat_packages:
+  build_tools: "@Development tools"
+  python_dev: python3-devel
+  curl: curl
+  wget: wget
+  git: git
+  zsh: zsh
+  neovim: neovim

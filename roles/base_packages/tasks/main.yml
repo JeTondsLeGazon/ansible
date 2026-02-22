@@ -1,0 +1,23 @@
+---
+# base_packages/tasks/main.yml
+# Include distribution-specific package installation tasks
+
+- name: Include Debian-specific tasks
+  include_tasks: debian.yml
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Include RedHat-specific tasks
+  include_tasks: redhat.yml
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Include Alpine-specific tasks
+  include_tasks: alpine.yml
+  when: ansible_facts['os_family'] == 'Alpine'
+
+- name: Ensure curl, wget, and git are installed
+  ansible.builtin.package:
+    name:
+      - curl
+      - wget
+      - git
+    state: present

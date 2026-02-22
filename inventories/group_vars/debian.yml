@@ -1,0 +1,15 @@
+# Debian/Ubuntu specific variables
+---
+
+# Package names for Debian-based systems
+debian_packages:
+  build_tools: build-essential
+  python_dev: python3-dev
+  curl: curl
+  wget: wget
+  git: git
+  zsh: zsh
+  neovim: neovim
+
+# Apt cache valid time (in seconds)
+apt_cache_valid_time: 3600

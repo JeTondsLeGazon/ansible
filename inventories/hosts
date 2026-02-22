@@ -1,0 +1,36 @@
+# Inventory for Linux tools installation across environments
+# Usage: ansible-playbook playbooks/site.yml -i inventories/hosts
+
+[all]
+# Local machine (for testing)
+localhost ansible_connection=local ansible_python_interpreter=/usr/bin/python3
+
+# Development servers
+[development]
+dev-server-1 ansible_host=192.168.1.100 ansible_user=ubuntu
+dev-server-2 ansible_host=192.168.1.101 ansible_user=ubuntu
+
+# Production servers
+[production]
+prod-server-1 ansible_host=10.0.1.100 ansible_user=ubuntu
+prod-server-2 ansible_host=10.0.1.101 ansible_user=ubuntu
+
+# Group by OS family
+[debian_family]
+localhost
+dev-server-1
+dev-server-2
+prod-server-1
+prod-server-2
+
+[redhat_family]
+# Add RHEL/CentOS/Fedora servers here
+# rhel-server ansible_host=10.0.2.100 ansible_user=ec2-user
+
+[alpine_family]
+# Add Alpine Linux servers here
+
+# Group by environment
+[servers:children]
+development
+production

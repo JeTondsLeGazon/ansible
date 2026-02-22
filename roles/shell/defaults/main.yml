@@ -1,0 +1,12 @@
+---
+# shell/defaults/main.yml
+# Shell role default variables
+
+zsh_theme: "robbyrussell"
+
+# List of zsh plugins to install
+zsh_plugins:
+  - git
+  - vi-mode
+  - zsh-autosuggestions
+  - zsh-syntax-highlighting

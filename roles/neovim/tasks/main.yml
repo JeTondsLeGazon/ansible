@@ -1,0 +1,11 @@
+---
+# neovim/tasks/main.yml
+# Neovim installation (nightly or stable)
+
+- name: Install Neovim nightly
+  include_tasks: nightly.yml
+  when: install_neovim_nightly | default(true)
+
+- name: Install Neovim stable from package manager
+  include_tasks: stable.yml
+  when: not (install_neovim_nightly | default(true))

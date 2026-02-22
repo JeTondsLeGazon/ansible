@@ -1,0 +1,18 @@
+---
+# docker/handlers/main.yml
+# Docker service handlers
+
+- name: Enable and start Docker
+  ansible.builtin.systemd:
+    name: docker
+    enabled: yes
+    state: started
+    daemon_reload: yes
+
+- name: Restart Docker
+  ansible.builtin.systemd:
+    name: docker
+    state: restarted
+
+- name: Reset SSH connection
+  meta: reset_connection

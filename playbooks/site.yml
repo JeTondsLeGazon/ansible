@@ -1,0 +1,52 @@
+---
+# playbooks/site.yml
+# Main playbook to deploy all tools across Linux environments
+
+- name: Configure Linux environments with development tools
+  hosts: all
+  become: yes
+  gather_facts: yes
+
+  roles:
+    # Install base system packages first
+    - role: base_packages
+      tags: ["base", "always"]
+
+    # Install and configure development tools
+    - role: git
+      tags: ["git"]
+
+    - role: docker
+      tags: ["docker"]
+
+    - role: neovim
+      tags: ["neovim", "editor"]
+
+    - role: shell
+      tags: ["shell", "zsh"]
+
+    - role: rainfrog
+      tags: ["rainfrog"]
+      when: install_rainfrog | default(false)
+
+  post_tasks:
+    - name: Display installation summary
+      ansible.builtin.debug:
+        msg: |
+          ========================================
+          Installation Complete!
+          ========================================
+          The following tools have been installed:
+          - Base packages (curl, wget, git, build tools)
+          - Docker and docker-compose
+          - Neovim ({{ 'nightly' if install_neovim_nightly | default(true) else 'stable' }})
+          - Git
+          - ZSH with oh-my-zsh and plugins
+          - Rainfrog weather CLI
+          
+          Configuration details:
+          - Target users: {{ target_users }}
+          - ZSH theme: {{ zsh_theme }}
+          - ZSH plugins: {{ zsh_plugins | join(', ') }}
+          - Docker group access: {{ add_users_to_docker_group | default(true) }}
+          ========================================

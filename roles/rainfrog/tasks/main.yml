@@ -1,0 +1,42 @@
+---
+# rainfrog/tasks/main.yml
+# Rainfrog weather CLI installation
+
+- name: Check if Rust/Cargo is installed
+  ansible.builtin.shell: command -v cargo
+  register: cargo_check
+  ignore_errors: yes
+  changed_when: false
+
+- name: Install Rust if not present
+  block:
+    - name: Download Rust installer
+      ansible.builtin.shell: |
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      environment:
+        HOME: "{{ ansible_env.HOME }}"
+      register: rust_install
+
+    - name: Display Rust installation result
+      ansible.builtin.debug:
+        msg: "Rust installed successfully"
+
+  when: cargo_check is failed
+
+- name: Install rainfrog from GitHub
+  block:
+    - name: Build and install rainfrog
+      ansible.builtin.shell: |
+        source $HOME/.cargo/env
+        cargo install --git https://github.com/rennykokasih/rainfrog.git
+      environment:
+        HOME: "{{ ansible_env.HOME }}"
+        PATH: "{{ ansible_env.PATH }}:{{ ansible_env.HOME }}/.cargo/bin"
+      register: rainfrog_install
+      changed_when: "'Finished' in rainfrog_install.stdout or 'Compiling' in rainfrog_install.stdout"
+
+    - name: Display rainfrog installation result
+      ansible.builtin.debug:
+        msg: "Rainfrog installed successfully"
+
+  when: install_rainfrog | default(true)

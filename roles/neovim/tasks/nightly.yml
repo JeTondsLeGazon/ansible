@@ -1,0 +1,44 @@
+---
+# neovim/tasks/nightly.yml
+# Install Neovim nightly build from AppImage
+
+- name: Create nvim installation directory
+  ansible.builtin.file:
+    path: /opt/nvim
+    state: directory
+    mode: '0755'
+
+- name: Check if Neovim nightly is already installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/nvim
+  register: nvim_stat
+
+- name: Download and install Neovim nightly AppImage
+  block:
+    - name: Download Neovim nightly AppImage
+      ansible.builtin.shell: |
+        cd /opt/nvim
+        curl -LO https://github.com/neovim/neovim/releases/download/nightly/nvim.appimage
+        chmod +x nvim.appimage
+      args:
+        creates: /opt/nvim/nvim.appimage
+      register: nvim_download
+
+    - name: Extract and install Neovim nightly
+      ansible.builtin.shell: |
+        cd /opt/nvim
+        ./nvim.appimage --appimage-extract
+        ln -sf /opt/nvim/squashfs-root/usr/bin/nvim /usr/local/bin/nvim
+      register: nvim_extract
+      changed_when: nvim_extract.rc == 0
+
+    - name: Verify Neovim installation
+      ansible.builtin.shell: /usr/local/bin/nvim --version
+      register: nvim_version
+      changed_when: false
+
+    - name: Display Neovim version
+      ansible.builtin.debug:
+        msg: "{{ nvim_version.stdout_lines[0] }}"
+
+  when: not nvim_stat.stat.exists or install_neovim_nightly | default(true)

@@ -1,0 +1,47 @@
+---
+# docker/tasks/debian.yml
+# Docker installation on Debian/Ubuntu
+
+- name: Install Docker prerequisites on Debian
+  ansible.builtin.apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+      - lsb-release
+    state: present
+    update_cache: yes
+
+- name: Add Docker GPG key
+  ansible.builtin.apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+
+- name: Get Ubuntu codename
+  ansible.builtin.shell: lsb_release -cs
+  register: ubuntu_codename
+  changed_when: false
+
+- name: Add Docker repository for Debian/Ubuntu
+  ansible.builtin.apt_repository:
+    repo: "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu {{ ubuntu_codename.stdout }} stable"
+    state: present
+    update_cache: yes
+
+- name: Install Docker and docker-compose
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+    update_cache: yes
+  notify: Enable and start Docker
+
+- name: Ensure Docker daemon directory exists
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    mode: '0755'

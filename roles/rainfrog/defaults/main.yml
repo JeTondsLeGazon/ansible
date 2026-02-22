@@ -1,0 +1,6 @@
+---
+# rainfrog/defaults/main.yml
+# Rainfrog role default variables
+
+# Install rainfrog (requires Rust/Cargo)
+install_rainfrog: true

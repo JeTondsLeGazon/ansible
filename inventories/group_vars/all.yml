@@ -1,0 +1,27 @@
+# Global variables for all hosts
+---
+
+# Users to configure with shell and dotfiles
+# Modify this list to target specific users
+target_users:
+  - "{{ ansible_user_id }}"
+
+# Docker group management
+add_users_to_docker_group: true
+
+# Shell configuration
+zsh_theme: "robbyrussell"
+
+# List of zsh plugins to install
+# Available plugins: vi-mode, git, zsh-autosuggestions, zsh-syntax-highlighting, etc.
+zsh_plugins:
+  - git
+  - vi-mode
+  - zsh-autosuggestions
+  - zsh-syntax-highlighting
+
+# Neovim version (nightly or stable)
+install_neovim_nightly: true
+
+# Rainfrog installation
+install_rainfrog: true

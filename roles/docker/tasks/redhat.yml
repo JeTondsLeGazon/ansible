@@ -1,0 +1,29 @@
+---
+# docker/tasks/redhat.yml
+# Docker installation on RedHat/CentOS/Fedora
+
+- name: Install dnf-plugins-core on RedHat
+  ansible.builtin.dnf:
+    name: dnf-plugins-core
+    state: present
+
+- name: Add Docker repository for RedHat
+  ansible.builtin.shell: dnf config-manager --add-repo https://download.docker.com/linux/fedora/docker-ce.repo
+  args:
+    creates: /etc/yum.repos.d/docker-ce.repo
+
+- name: Install Docker and docker-compose on RedHat
+  ansible.builtin.dnf:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+  notify: Enable and start Docker
+
+- name: Ensure Docker daemon directory exists
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    mode: '0755'

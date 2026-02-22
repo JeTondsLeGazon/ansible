@@ -1,0 +1,36 @@
+---
+# shell/tasks/ohmyzsh.yml
+# Install oh-my-zsh and configure plugins for a user
+
+- name: Check if oh-my-zsh is already installed
+  ansible.builtin.stat:
+    path: "{{ user_home }}/.oh-my-zsh"
+  register: ohmyzsh_stat
+
+- name: Install oh-my-zsh
+  block:
+    - name: Download and install oh-my-zsh
+      ansible.builtin.shell: |
+        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+      become: yes
+      become_user: "{{ user_name }}"
+      environment:
+        HOME: "{{ user_home }}"
+      register: ohmyzsh_install
+      changed_when: ohmyzsh_install.rc == 0
+
+    - name: Ensure .oh-my-zsh exists
+      ansible.builtin.file:
+        path: "{{ user_home }}/.oh-my-zsh"
+        state: directory
+        owner: "{{ user_name }}"
+        group: "{{ user_name }}"
+        mode: '0755'
+
+  when: not ohmyzsh_stat.stat.exists
+
+- name: Install zsh plugins
+  include_tasks: plugins.yml
+  vars:
+    user_name: "{{ user_name }}"
+    user_home: "{{ user_home }}"

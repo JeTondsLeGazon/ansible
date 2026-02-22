@@ -1,0 +1,16 @@
+---
+# docker/tasks/alpine.yml
+# Docker installation on Alpine Linux
+
+- name: Install Docker on Alpine
+  ansible.builtin.apk:
+    name:
+      - docker
+      - docker-cli-compose
+    state: present
+  notify: Enable and start Docker
+
+- name: Add Docker service to default runlevel
+  ansible.builtin.shell: rc-service docker start
+  register: docker_start
+  changed_when: "'started' in docker_start.stdout or 'starting' in docker_start.stdout"

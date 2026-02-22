@@ -1,0 +1,17 @@
+---
+# git/tasks/main.yml
+# Git installation and configuration
+
+- name: Install git package
+  ansible.builtin.package:
+    name: git
+    state: present
+
+- name: Verify git installation
+  ansible.builtin.shell: git --version
+  register: git_version
+  changed_when: false
+
+- name: Display git version
+  ansible.builtin.debug:
+    msg: "{{ git_version.stdout }}"

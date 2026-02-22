@@ -1,0 +1,17 @@
+---
+# base_packages/tasks/redhat.yml
+# RedHat/CentOS/Fedora package installation
+
+- name: Install RedHat-specific essential packages
+  ansible.builtin.dnf:
+    name:
+      - "@Development tools"
+      - python3-devel
+      - python3-pip
+      - ca-certificates
+    state: present
+
+- name: Ensure dnf plugins core is installed
+  ansible.builtin.dnf:
+    name: dnf-plugins-core
+    state: present

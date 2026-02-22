@@ -1,0 +1,30 @@
+---
+# shell/tasks/main.yml
+# ZSH, oh-my-zsh, and plugin installation
+
+- name: Install zsh package
+  ansible.builtin.package:
+    name: zsh
+    state: present
+
+- name: Create user-specific zsh directories
+  ansible.builtin.file:
+    path: "{{ item }}/.zsh"
+    state: directory
+    owner: "{{ item | regex_replace('^/home/', '') | regex_replace('/.*', '') }}"
+    group: "{{ item | regex_replace('^/home/', '') | regex_replace('/.*', '') }}"
+    mode: '0755'
+  loop: "{{ target_users | map('regex_search', '^/|$', default='/home/' ~ item) | map('regex_replace', '^$', '/home/' ~ item) | list }}"
+
+- name: Install oh-my-zsh for each user
+  include_tasks: ohmyzsh.yml
+  vars:
+    user_name: "{{ item | regex_replace('^/home/', '') | regex_replace('/.*', '') }}"
+    user_home: "/home/{{ item | regex_replace('^/home/', '') | regex_replace('/.*', '') }}"
+  loop: "{{ target_users }}"
+
+- name: Set zsh as default shell for users
+  ansible.builtin.user:
+    name: "{{ item | regex_replace('^/home/', '') | regex_replace('/.*', '') }}"
+    shell: /bin/zsh
+  loop: "{{ target_users }}"

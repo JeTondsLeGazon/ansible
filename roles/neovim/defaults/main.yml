@@ -1,0 +1,6 @@
+---
+# neovim/defaults/main.yml
+# Neovim role default variables
+
+# Install nightly build (true) or stable (false)
+install_neovim_nightly: true

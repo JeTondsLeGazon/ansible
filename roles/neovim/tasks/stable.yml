@@ -1,0 +1,17 @@
+---
+# neovim/tasks/stable.yml
+# Install Neovim stable from package manager
+
+- name: Install Neovim stable from package manager
+  ansible.builtin.package:
+    name: neovim
+    state: present
+
+- name: Verify Neovim installation
+  ansible.builtin.shell: nvim --version
+  register: nvim_version
+  changed_when: false
+
+- name: Display Neovim version
+  ansible.builtin.debug:
+    msg: "{{ nvim_version.stdout_lines[0] }}"
